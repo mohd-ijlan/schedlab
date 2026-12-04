@@ -1,0 +1,21 @@
+name: Bug report
+description: Report an incorrect schedule or interface problem
+body:
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behaviour
+      description: Include the policy, quantum and hand-calculated expected result when possible.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps or workload JSON
+      description: Use a small synthetic workload; do not include personal data.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser or Node version and operating system

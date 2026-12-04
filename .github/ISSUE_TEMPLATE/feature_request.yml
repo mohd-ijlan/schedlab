@@ -1,0 +1,14 @@
+name: Feature request
+description: Suggest a concrete improvement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How would we verify it works?
+      description: Include a sample workload or observable acceptance criterion.

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore CPU scheduling through interactive timelines, process metrics and side-by-side algorithm comparisons. A free, local-first engineering workbench.">
+  <meta name="theme-color" content="#111814">
+  <title>SchedLab — CPU scheduling workbench</title>
+  <link rel="icon" href="./public/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to workbench</a>
+  <header class="topbar"><a class="brand" href="./"><span class="brand-icon" aria-hidden="true">▥</span> SchedLab<span class="version">v1.0</span></a><nav aria-label="Main"><a href="#method">How it works</a><a href="https://github.com/mohd-ijlan/schedlab" target="_blank" rel="noreferrer">GitHub ↗</a></nav></header>
+  <main>
+    <section class="hero"><div><p class="eyebrow"><span class="status-dot"></span> THE OPERATING SYSTEMS WORKBENCH</p><h1>Every process.<br>Every <em>decision.</em></h1><p class="intro">See what happens between ready and running.<br>Build a workload. Switch the policy. Understand the trade-offs.</p></div><div class="hero-aside"><span class="mono">01 / CPU SCHEDULING</span><p>Five policies.<br>One workload.<br>A different outcome.</p><span class="local-label">● Runs entirely in your browser</span></div></section>
+    <div class="section-line"><span>YOUR EXPERIMENT</span><span id="save-status">Local workspace</span></div>
+    <section id="workspace" class="workspace" aria-label="Scheduling workbench">
+      <aside class="panel workload"><div class="panel-heading"><div><p class="eyebrow">01 / INPUT</p><h2>Workload</h2></div><span id="process-count" class="pill">5 processes</span></div>
+        <label for="preset">Start with a scenario</label><select id="preset"><option value="mixed">Mixed workload</option><option value="convoy">Convoy effect</option><option value="idle">Bursty arrivals</option></select><p class="hint" id="scenario-note"></p>
+        <div class="table-scroll"><table class="input-table"><caption class="sr-only">Process inputs, in time units. Lower priority numbers run first.</caption><thead><tr><th scope="col">Process</th><th scope="col">Arrival</th><th scope="col">Burst</th><th scope="col">Priority</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead><tbody id="processes"></tbody></table></div>
+        <button id="add-process" class="add-button">＋ Add process</button><p class="hint">Time is measured in abstract units (u).<br>Priority 1 is highest. Up to 32 processes.</p>
+        <div class="file-actions"><button id="import" class="text-button">↑ Import JSON</button><button id="export-json" class="text-button">↓ Save JSON</button><input id="file-input" type="file" accept=".json,application/json" hidden></div>
+      </aside>
+      <div class="results-column"><section class="panel simulation" aria-labelledby="simulation-title"><div class="panel-heading"><div><p class="eyebrow">02 / SIMULATE</p><h2 id="simulation-title">Choose your policy</h2></div><span class="pill green">Single core</span></div>
+        <div class="policy-buttons" role="group" aria-label="Scheduling algorithm"></div>
+        <div class="policy-details"><p id="policy-description"></p><label id="quantum-label" for="quantum">RR quantum <input id="quantum" type="number" min="1" max="1000" step="1" value="2"> u</label></div>
+        <div id="error" role="alert" hidden></div>
+        <div class="metrics" id="metrics"></div>
+        <div class="timeline-heading"><h3>Execution timeline</h3><span id="timeline-summary" class="mono"></span></div>
+        <div class="timeline-viewport"><div id="timeline" role="img" aria-label="CPU execution timeline"></div></div>
+        <div class="playback"><button id="play" class="primary-button">▶ Play</button><button id="step" class="secondary-button" aria-label="Next scheduling event">Step →</button><button id="reset" class="text-button" aria-label="Reset playback">↺</button><label class="scrubber-label" for="scrubber"><span class="sr-only">Timeline position</span><input id="scrubber" type="range" min="0" max="22" value="0" step="1"></label><output id="clock" class="mono">t = 0</output></div>
+        <div id="live-state" class="live-state" aria-live="polite"></div>
+      </section>
+      <section class="panel" aria-labelledby="compare-title"><div class="panel-heading"><div><p class="eyebrow">03 / COMPARE</p><h2 id="compare-title">Same workload. Different trade-offs.</h2></div></div><p class="hint">Average waiting time · shorter is better for this metric</p><div id="comparison"></div><p id="insight" class="insight"></p></section></div>
+    </section>
+    <section class="panel breakdown" aria-labelledby="breakdown-title"><div class="panel-heading"><div><p class="eyebrow">04 / INSPECT</p><h2 id="breakdown-title">Behind the averages</h2></div><button id="export-csv" class="secondary-button">↓ Export CSV</button></div><div class="table-scroll"><table class="results-table"><caption class="sr-only">Per-process scheduling results in time units</caption><thead><tr><th>Process</th><th>Arrival</th><th>Burst</th><th>First run</th><th>Completion</th><th>Turnaround</th><th>Waiting</th><th>Response</th></tr></thead><tbody id="results"></tbody></table></div></section>
+    <section id="method" class="method"><div><p class="eyebrow">THE MODEL, MADE EXPLICIT</p><h2>Know what you’re<br>measuring.</h2><p>A deterministic simulation, not an OS benchmark.<br>No network requests. No accounts. No tracking.</p></div><div class="definitions"><details open><summary>What do the metrics mean?</summary><p><b>Turnaround</b> = completion − arrival.<br><b>Waiting</b> = turnaround − burst.<br><b>Response</b> = first run − arrival.<br><b>Utilisation</b> = busy time ÷ final completion × 100.</p></details><details><summary>What assumptions does the model make?</summary><p>One CPU, one burst per process, integer time units, no I/O, zero scheduling overhead and known burst lengths. FCFS, SJF and Priority are non-preemptive. SRTF and Round Robin are preemptive. There is no priority ageing.</p></details><details><summary>How are simultaneous events ordered?</summary><p>Ties use arrival time, then input order. Round Robin adds arrivals at a quantum boundary before requeuing the interrupted process. Context switches count direct transitions between different processes; transitions through idle are excluded.</p></details></div></section>
+  </main><footer><span class="brand">▥ SchedLab</span><span>Built for curious engineers. Released under the MIT licence.</span><a href="#workspace">Back to experiment ↑</a></footer>
+</body>
+</html>
